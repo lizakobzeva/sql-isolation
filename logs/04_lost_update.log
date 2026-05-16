@@ -1,0 +1,18 @@
+>>> 20:43:43 START TRANSACTION; SELECT @b := balance FROM accounts WHERE id = 1; SELECT 'A: read' AS step, @b AS balance; SELECT SLEEP(5); UPDATE accounts SET balance = @b + 100 WHERE id = 1; SELECT 'A: wrote +100' AS step, balance FROM accounts WHERE id = 1; COMMIT;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+>>> 20:43:44 START TRANSACTION; SELECT @b := balance FROM accounts WHERE id = 1; SELECT 'B: read' AS step, @b AS balance; UPDATE accounts SET balance = @b + 200 WHERE id = 1; COMMIT; SELECT 'final' AS step, balance FROM accounts WHERE id = 1;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+@b := balance
+1000.00
+step	balance
+B: read	1000.00
+step	balance
+final	1200.00
+@b := balance
+1000.00
+step	balance
+A: read	1000.00
+SLEEP(5)
+0
+step	balance
+A: wrote +100	1100.00

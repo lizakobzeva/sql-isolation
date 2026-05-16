@@ -1,0 +1,18 @@
+-- Аномалия: PHANTOM READ (фантомное чтение)
+-- Уровень изоляции: READ COMMITTED
+--
+-- Сессия A:
+--   SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+--   START TRANSACTION;
+--   SELECT COUNT(*) AS cnt FROM employees WHERE age > 25;
+--   -- Ожидание: 2 (Anna, Ivan)
+--
+-- Сессия B:
+--   START TRANSACTION;
+--   INSERT INTO employees (id, name, age) VALUES (4, 'Petr', 40);
+--   COMMIT;
+--
+-- Сессия A (снова):
+--   SELECT COUNT(*) AS cnt FROM employees WHERE age > 25;
+--   -- Ожидание: 3 — появилась «фантомная» строка
+--   COMMIT;

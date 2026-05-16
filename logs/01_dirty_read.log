@@ -1,0 +1,12 @@
+>>> 20:43:27 SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; START TRANSACTION; UPDATE accounts SET balance = 500.00 WHERE id = 1; SELECT 'A: updated, not committed' AS step, balance FROM accounts WHERE id = 1; SELECT SLEEP(5); ROLLBACK; SELECT 'A: after rollback' AS step, balance FROM accounts WHERE id = 1;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+>>> 20:43:28 SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; START TRANSACTION; SELECT 'B: dirty read' AS step, balance FROM accounts WHERE id = 1; COMMIT;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+step	balance
+B: dirty read	500.00
+step	balance
+A: updated, not committed	500.00
+SLEEP(5)
+0
+step	balance
+A: after rollback	1000.00

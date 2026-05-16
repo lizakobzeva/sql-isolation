@@ -1,0 +1,17 @@
+-- Аномалия: LOST UPDATE (потерянное обновление)
+-- Без блокировок: обе транзакции читают, считают и пишут поверх друг друга
+--
+-- Сессия A:
+--   START TRANSACTION;
+--   SELECT balance FROM accounts WHERE id = 1;  -- 1000.00
+--   -- пауза, пока B тоже прочитает
+--   UPDATE accounts SET balance = 1000.00 + 100 WHERE id = 1;  -- 1100
+--   COMMIT;
+--
+-- Сессия B (параллельно, до COMMIT A):
+--   START TRANSACTION;
+--   SELECT balance FROM accounts WHERE id = 1;  -- 1000.00
+--   UPDATE accounts SET balance = 1000.00 + 200 WHERE id = 1;  -- 1200
+--   COMMIT;
+--
+-- Итог: balance = 1200, а не 1300 — +100 от A потеряно

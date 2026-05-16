@@ -1,0 +1,12 @@
+>>> 20:43:38 SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED; START TRANSACTION; SELECT 'A: first count' AS step, COUNT(*) AS cnt FROM employees WHERE age > 25; SELECT SLEEP(5); SELECT 'A: second count' AS step, COUNT(*) AS cnt FROM employees WHERE age > 25; COMMIT;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+>>> 20:43:39 START TRANSACTION; INSERT INTO employees (id, name, age) VALUES (4, 'Petr', 40); COMMIT; SELECT 'B: after insert' AS step, COUNT(*) AS cnt FROM employees WHERE age > 25;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+step	cnt
+B: after insert	3
+step	cnt
+A: first count	2
+SLEEP(5)
+0
+step	cnt
+A: second count	3

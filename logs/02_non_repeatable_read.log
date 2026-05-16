@@ -1,0 +1,12 @@
+>>> 20:43:32 SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED; START TRANSACTION; SELECT 'A: first read' AS step, balance FROM accounts WHERE id = 1; SELECT SLEEP(5); SELECT 'A: second read' AS step, balance FROM accounts WHERE id = 1; COMMIT;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+>>> 20:43:33 START TRANSACTION; UPDATE accounts SET balance = 750.00 WHERE id = 1; COMMIT; SELECT 'B: after commit' AS step, balance FROM accounts WHERE id = 1;
+mysql: [Warning] Using a password on the command line interface can be insecure.
+step	balance
+B: after commit	750.00
+step	balance
+A: first read	1000.00
+SLEEP(5)
+0
+step	balance
+A: second read	750.00

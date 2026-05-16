@@ -1,0 +1,16 @@
+-- Аномалия: NON-REPEATABLE READ (неповторяемое чтение)
+-- Уровень изоляции: READ COMMITTED
+--
+-- Сессия A:
+--   SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED;
+--   START TRANSACTION;
+--   SELECT balance FROM accounts WHERE id = 1;  -- 1000.00
+--
+-- Сессия B:
+--   START TRANSACTION;
+--   UPDATE accounts SET balance = 750.00 WHERE id = 1;
+--   COMMIT;
+--
+-- Сессия A (снова):
+--   SELECT balance FROM accounts WHERE id = 1;  -- 750.00 (другое значение!)
+--   COMMIT;

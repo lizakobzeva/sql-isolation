@@ -1,0 +1,20 @@
+-- Аномалия: DIRTY READ (грязное чтение)
+-- Уровень изоляции: READ UNCOMMITTED
+--
+-- Сессия A (выполнять в первом окне mysql):
+--   SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+--   START TRANSACTION;
+--   UPDATE accounts SET balance = 500.00 WHERE id = 1;
+--   -- НЕ делать COMMIT — оставить транзакцию открытой
+--
+-- Сессия B (второе окно, пока A не закоммитила):
+--   SET SESSION TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+--   START TRANSACTION;
+--   SELECT balance FROM accounts WHERE id = 1;
+--   -- Ожидание: 500.00 (не закоммиченное значение)
+--   COMMIT;
+--
+-- Сессия A (завершение):
+--   ROLLBACK;
+--   SELECT balance FROM accounts WHERE id = 1;
+--   -- Ожидание: 1000.00 — «грязное» чтение B было неверным
